@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: cold-outreach-generator
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -e .
+    startCommand: gunicorn web.app:app --bind 0.0.0.0:$PORT --timeout 300 --workers 2 --threads 4
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: FLASK_SECRET
+        generateValue: true
+    healthCheckPath: /

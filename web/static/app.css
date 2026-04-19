@@ -1,0 +1,359 @@
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --surface: #f8fafc;
+  --card-bg: #ffffff;
+  --border: #e2e8f0;
+  --text-muted: #64748b;
+  --navy: #0f172a;
+  --success: #16a34a;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+/* ── Reset & base ──────────────────────────────────────── */
+body {
+  background: var(--surface);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+/* ── Navbar ────────────────────────────────────────────── */
+.navbar {
+  background: var(--navy) !important;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 0.85rem 0;
+}
+
+.navbar-brand {
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--primary);
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.badge-powered {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.5);
+  border: 1px solid rgba(255,255,255,0.15);
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
+}
+
+/* ── Main content ──────────────────────────────────────── */
+.main-content {
+  min-height: calc(100vh - 60px);
+}
+
+/* ── Hero / index page ─────────────────────────────────── */
+.page-hero {
+  background: linear-gradient(135deg, #f0f4ff 0%, #fafafa 60%);
+  border-bottom: 1px solid var(--border);
+}
+
+.feature-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.82rem;
+  color: #475569;
+  background: white;
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+/* ── Upload card ───────────────────────────────────────── */
+.upload-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+
+.upload-card-header {
+  background: var(--navy);
+  color: white;
+  padding: 1rem 1.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.upload-card-body {
+  padding: 1.5rem;
+}
+
+/* ── Drop zone ─────────────────────────────────────────── */
+.drop-zone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-sm);
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #fafbfc;
+}
+
+.drop-zone:hover,
+.drop-zone.drag-over {
+  border-color: var(--primary);
+  background: #eff6ff;
+}
+
+.drop-zone.has-file {
+  border-color: var(--success);
+  background: #f0fdf4;
+}
+
+/* ── Sheet info boxes ──────────────────────────────────── */
+.sheet-info-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+  height: 100%;
+}
+
+/* ── How-it-works steps ────────────────────────────────── */
+.how-step {
+  padding: 1.5rem;
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--primary);
+  color: white;
+  font-weight: 700;
+  border-radius: 50%;
+  font-size: 1.1rem;
+  margin: 0 auto;
+}
+
+/* ── Progress page ─────────────────────────────────────── */
+.spinner-ring {
+  width: 56px;
+  height: 56px;
+  border: 4px solid var(--border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.progress-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.log-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.log-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  transition: all 0.2s;
+}
+
+.log-item.log-pending  { background: #fafafa; color: #94a3b8; }
+.log-item.log-running  { background: #eff6ff; border-color: #bfdbfe; color: #1e293b; }
+.log-item.log-done     { background: #f0fdf4; border-color: #bbf7d0; color: #1e293b; }
+.log-item.log-error    { background: #fef2f2; border-color: #fecaca; color: #1e293b; }
+
+.log-icon { flex-shrink: 0; width: 16px; text-align: center; }
+.log-text { flex: 1; }
+.log-status { font-size: 0.75rem; font-weight: 600; flex-shrink: 0; }
+
+.spin { display: inline-block; animation: spin 1s linear infinite; }
+
+.done-card {
+  background: white;
+  border: 2px solid #bbf7d0;
+  border-radius: var(--radius);
+  padding: 2.5rem;
+  box-shadow: 0 4px 24px rgba(22,163,74,0.08);
+}
+
+/* ── Results page ──────────────────────────────────────── */
+.results-layout {
+  display: flex;
+  gap: 1.5rem;
+  align-items: flex-start;
+}
+
+/* Prospect sidebar */
+.prospect-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 1rem;
+}
+
+.sidebar-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  padding: 0 0.5rem 0.5rem;
+}
+
+.prospect-tab {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  background: white;
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.prospect-tab:hover { background: #f0f4ff; border-color: #bfdbfe; }
+.prospect-tab.active { background: var(--primary); border-color: var(--primary); color: white; }
+.prospect-tab.active .prospect-tab-co,
+.prospect-tab.active .prospect-tab-meta { color: rgba(255,255,255,0.75); }
+
+.prospect-tab-name { font-weight: 600; font-size: 0.9rem; }
+.prospect-tab-co   { font-size: 0.8rem; color: var(--text-muted); margin-top: 1px; }
+.prospect-tab-meta { font-size: 0.75rem; color: #94a3b8; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Email panel */
+.email-panel {
+  flex: 1;
+  min-width: 0;
+}
+
+.prospect-info-bar {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1rem 1.25rem;
+}
+
+/* Email cards — color-coded left border by number */
+.email-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+}
+
+.email-num-1 { border-left: 4px solid #2563eb; }
+.email-num-2 { border-left: 4px solid #7c3aed; }
+.email-num-3 { border-left: 4px solid #0891b2; }
+.email-num-4 { border-left: 4px solid #059669; }
+.email-num-5 { border-left: 4px solid #d97706; }
+.email-num-6 { border-left: 4px solid #dc2626; }
+.email-num-7 { border-left: 4px solid #475569; }
+
+.email-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  background: #fafbfc;
+  border-bottom: 1px solid var(--border);
+}
+
+.email-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--navy);
+  color: white;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.framework-badge {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  background: white;
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: 20px;
+}
+
+.email-card-body {
+  padding: 1.25rem;
+}
+
+.subject-line {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+  color: var(--navy);
+}
+
+.email-body {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: #374151;
+  white-space: pre-wrap;
+  margin-bottom: 0.75rem;
+}
+
+.email-cta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  padding: 0.5rem 0.75rem;
+  background: #eff6ff;
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.5rem;
+}
+
+.qc-note {
+  font-size: 0.78rem;
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-sm);
+  padding: 0.4rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+/* ── Responsive ────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .results-layout { flex-direction: column; }
+  .prospect-sidebar { width: 100%; position: static; display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+  .sidebar-title { display: none; }
+  .prospect-tab { flex-shrink: 0; width: auto; min-width: 140px; margin-bottom: 0; }
+}
+
+@media (max-width: 576px) {
+  .page-hero .display-5 { font-size: 1.6rem; }
+}

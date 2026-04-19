@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Upload — Cold Outreach Generator{% endblock %}
+
+{% block content %}
+<div class="page-hero">
+  <div class="container-lg py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <h1 class="display-5 fw-bold mb-3">7-Email Cold Outreach<br>Sequences, on Autopilot</h1>
+        <p class="lead text-muted mb-4">
+          Upload your Excel prospect list and offer details. The system runs 6 AI agents to research, write, and compliance-check a personalized 7-email sequence for every prospect — ready to import into your sending tool.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <div class="feature-pill"><i class="bi bi-check2-circle text-success me-1"></i> Deliverability rules enforced</div>
+          <div class="feature-pill"><i class="bi bi-check2-circle text-success me-1"></i> US-native copy</div>
+          <div class="feature-pill"><i class="bi bi-check2-circle text-success me-1"></i> 6-agent pipeline</div>
+          <div class="feature-pill"><i class="bi bi-check2-circle text-success me-1"></i> Export to Excel / CSV</div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="upload-card">
+          <div class="upload-card-header">
+            <i class="bi bi-file-earmark-excel me-2"></i>Upload Your Prospect List
+          </div>
+          <div class="upload-card-body">
+
+            {% if error %}
+            <div class="alert alert-danger d-flex gap-2" role="alert">
+              <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i>
+              <div>{{ error }}</div>
+            </div>
+            {% endif %}
+
+            {% if errors %}
+            <div class="alert alert-danger" role="alert">
+              <div class="d-flex gap-2 mb-2">
+                <i class="bi bi-exclamation-triangle-fill flex-shrink-0 mt-1"></i>
+                <strong>Excel validation failed — fix these issues and re-upload:</strong>
+              </div>
+              <ul class="mb-0 ps-4">
+                {% for issue in errors %}
+                <li>{{ issue }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+            {% endif %}
+
+            <form action="/upload" method="post" enctype="multipart/form-data" id="uploadForm">
+              <div class="drop-zone" id="dropZone">
+                <i class="bi bi-cloud-upload display-4 text-muted mb-3 d-block"></i>
+                <p class="mb-1 fw-semibold">Drop your Excel file here</p>
+                <p class="text-muted small mb-3">or click to browse</p>
+                <input type="file" name="excel_file" id="fileInput" accept=".xlsx,.xls" class="d-none" required />
+                <button type="button" class="btn btn-outline-primary btn-sm" onclick="document.getElementById('fileInput').click()">
+                  Choose File
+                </button>
+                <div id="fileName" class="mt-2 text-muted small"></div>
+              </div>
+
+              <div class="mt-4">
+                <p class="text-muted small mb-2 fw-semibold">Your Excel file needs two sheets:</p>
+                <div class="row g-2">
+                  <div class="col-sm-6">
+                    <div class="sheet-info-box">
+                      <div class="fw-semibold mb-1"><i class="bi bi-table me-1 text-primary"></i>Prospects sheet</div>
+                      <div class="text-muted small">One row per prospect. Columns: first_name, job_title, company_name, industry, company_size, location, trigger (optional), tools_stack (optional), skip (optional)</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="sheet-info-box">
+                      <div class="fw-semibold mb-1"><i class="bi bi-briefcase me-1 text-primary"></i>Offer sheet</div>
+                      <div class="text-muted small">Key-value layout (field in column A, value in column B). Fields: primary_problem, solution, outcome, differentiator, website_url, social_proof, insight_links</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex align-items-center justify-content-between mt-4">
+                <a href="/static/prospects_template.xlsx" class="btn btn-link btn-sm text-decoration-none p-0">
+                  <i class="bi bi-download me-1"></i>Download blank template
+                </a>
+                <button type="submit" class="btn btn-primary btn-lg px-5" id="submitBtn" disabled>
+                  <span class="spinner-border spinner-border-sm d-none me-2" id="spinner"></span>
+                  Generate Sequences
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container-lg pb-5">
+  <div class="row g-4 text-center">
+    <div class="col-md-4">
+      <div class="how-step">
+        <div class="step-num">1</div>
+        <h6 class="fw-bold mt-3">Upload Excel</h6>
+        <p class="text-muted small">Fill in the template with your prospects and offer details, then upload.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="how-step">
+        <div class="step-num">2</div>
+        <h6 class="fw-bold mt-3">AI Generates Sequences</h6>
+        <p class="text-muted small">6 agents run per prospect: research, personalization, copywriting, strategy, deliverability, and compliance review.</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="how-step">
+        <div class="step-num">3</div>
+        <h6 class="fw-bold mt-3">Download & Send</h6>
+        <p class="text-muted small">Export to Excel, CSV (for Instantly / Smartlead / Apollo), or Markdown for review.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fileInput = document.getElementById('fileInput');
+const dropZone  = document.getElementById('dropZone');
+const fileName  = document.getElementById('fileName');
+const submitBtn = document.getElementById('submitBtn');
+const spinner   = document.getElementById('spinner');
+const form      = document.getElementById('uploadForm');
+
+function setFile(file) {
+  if (!file) return;
+  fileName.textContent = file.name;
+  submitBtn.disabled = false;
+  dropZone.classList.add('has-file');
+}
+
+fileInput.addEventListener('change', () => setFile(fileInput.files[0]));
+
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  const f = e.dataTransfer.files[0];
+  if (f) {
+    const dt = new DataTransfer();
+    dt.items.add(f);
+    fileInput.files = dt.files;
+    setFile(f);
+  }
+});
+
+form.addEventListener('submit', () => {
+  submitBtn.disabled = true;
+  spinner.classList.remove('d-none');
+  submitBtn.querySelector('span + text, span ~ *') ;
+});
+</script>
+{% endblock %}

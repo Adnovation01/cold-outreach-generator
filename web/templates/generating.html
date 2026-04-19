@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% set show_new_run = true %}
+{% block title %}Generating Sequences...{% endblock %}
+
+{% block content %}
+<div class="container-lg py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+
+      <div class="text-center mb-5">
+        <div class="spinner-ring mx-auto mb-4"></div>
+        <h2 class="fw-bold" id="statusHeading">Generating your sequences...</h2>
+        <p class="text-muted" id="statusSub">6 AI agents are working on each prospect — research, personalization, copywriting, strategy, deliverability &amp; compliance.</p>
+      </div>
+
+      <!-- Overall progress -->
+      <div class="progress-card mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="fw-semibold">Overall Progress</span>
+          <span class="text-muted small" id="progressLabel">0 / {{ total }}</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+          <div class="progress-bar progress-bar-striped progress-bar-animated" id="progressBar"
+               role="progressbar" style="width: 0%" aria-valuemin="0" aria-valuemax="{{ total }}"></div>
+        </div>
+        <div class="mt-2 text-muted small" id="currentProspect">Waiting to start...</div>
+      </div>
+
+      <!-- Live log -->
+      <div class="progress-card">
+        <div class="fw-semibold mb-3"><i class="bi bi-activity me-2 text-primary"></i>Live Activity</div>
+        <div id="logContainer" class="log-container">
+          {% for prospect in prospects %}
+          <div class="log-item log-pending" id="log-{{ loop.index0 }}">
+            <span class="log-icon"><i class="bi bi-clock"></i></span>
+            <span class="log-text">
+              <span class="fw-semibold">{{ prospect.first_name }}</span> at {{ prospect.company_name }}
+              <span class="text-muted small ms-1">— {{ prospect.job_title }}</span>
+            </span>
+            <span class="log-status">pending</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Done state (hidden until complete) -->
+      <div id="doneCard" class="done-card d-none mt-4 text-center">
+        <i class="bi bi-check-circle-fill text-success display-4 mb-3 d-block"></i>
+        <h4 class="fw-bold mb-1">All sequences generated!</h4>
+        <p class="text-muted mb-4" id="doneSummary"></p>
+        <a href="#" id="resultsLink" class="btn btn-primary btn-lg px-5">View Results</a>
+      </div>
+
+      <!-- Error state (hidden until fatal error) -->
+      <div id="errorCard" class="d-none mt-4">
+        <div class="alert alert-danger">
+          <i class="bi bi-exclamation-triangle-fill me-2"></i>
+          <strong>Generation failed:</strong> <span id="errorMsg"></span>
+        </div>
+        <a href="/" class="btn btn-outline-secondary">Try again</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const jobId    = "{{ job_id }}";
+const total    = {{ total }};
+const bar      = document.getElementById('progressBar');
+const label    = document.getElementById('progressLabel');
+const current  = document.getElementById('currentProspect');
+const heading  = document.getElementById('statusHeading');
+const sub      = document.getElementById('statusSub');
+const doneCard = document.getElementById('doneCard');
+const errCard  = document.getElementById('errorCard');
+const logItems = document.querySelectorAll('.log-item');
+
+// Map prospect index → log row
+const logMap = {};
+logItems.forEach((el, i) => { logMap[i] = el; });
+
+// Build a name→index lookup from log items
+const nameCompanyMap = {};
+{% for prospect in prospects %}
+nameCompanyMap["{{ prospect.first_name }}|{{ prospect.company_name }}"] = {{ loop.index0 }};
+{% endfor %}
+
+function getIdx(name, company) {
+  return nameCompanyMap[name + '|' + company] ?? -1;
+}
+
+function setLogState(idx, state, extra) {
+  const el = logMap[idx];
+  if (!el) return;
+  el.className = 'log-item log-' + state;
+  const iconEl = el.querySelector('.log-icon i');
+  const statusEl = el.querySelector('.log-status');
+  if (state === 'running') {
+    iconEl.className = 'bi bi-arrow-repeat spin';
+    statusEl.textContent = 'generating...';
+    statusEl.className = 'log-status text-primary';
+  } else if (state === 'done') {
+    iconEl.className = 'bi bi-check-circle-fill text-success';
+    statusEl.textContent = 'done';
+    statusEl.className = 'log-status text-success';
+  } else if (state === 'error') {
+    iconEl.className = 'bi bi-x-circle-fill text-danger';
+    statusEl.textContent = 'failed';
+    statusEl.className = 'log-status text-danger';
+    if (extra) el.querySelector('.log-text').title = extra;
+  }
+}
+
+const es = new EventSource('/stream/' + jobId);
+
+es.onmessage = function(ev) {
+  const data = JSON.parse(ev.data);
+
+  if (data.type === 'progress') {
+    const pct = Math.round((data.current - 1) / data.total * 100);
+    bar.style.width = pct + '%';
+    label.textContent = (data.current - 1) + ' / ' + data.total;
+    current.textContent = 'Working on: ' + data.name + ' at ' + data.company + ' (' + data.title + ')';
+    const idx = getIdx(data.name, data.company);
+    setLogState(idx, 'running');
+  }
+
+  if (data.type === 'prospect_done') {
+    const idx = getIdx(data.name, data.company);
+    setLogState(idx, 'done');
+  }
+
+  if (data.type === 'prospect_error') {
+    const idx = getIdx(data.name, data.company);
+    setLogState(idx, 'error', data.error);
+  }
+
+  if (data.type === 'done') {
+    es.close();
+    bar.style.width = '100%';
+    bar.classList.remove('progress-bar-animated', 'progress-bar-striped');
+    label.textContent = data.sequences + ' / ' + total;
+    current.textContent = '';
+    heading.textContent = 'Done!';
+    sub.textContent = '';
+    document.querySelector('.spinner-ring').style.display = 'none';
+
+    const errCount = data.errors || 0;
+    document.getElementById('doneSummary').textContent =
+      data.sequences + ' sequence' + (data.sequences !== 1 ? 's' : '') + ' generated' +
+      (errCount > 0 ? ', ' + errCount + ' failed (see results for details)' : ' successfully') + '.';
+    document.getElementById('resultsLink').href = '/results/' + data.job_id;
+    doneCard.classList.remove('d-none');
+  }
+
+  if (data.type === 'fatal') {
+    es.close();
+    document.getElementById('errorMsg').textContent = data.error;
+    errCard.classList.remove('d-none');
+  }
+
+  if (data.type === 'error') {
+    es.close();
+    document.getElementById('errorMsg').textContent = data.error || 'Unknown error';
+    errCard.classList.remove('d-none');
+  }
+};
+
+es.onerror = function() {
+  // SSE connection dropped — fall back to polling
+  es.close();
+  setTimeout(function poll() {
+    fetch('/status/' + jobId).then(r => r.json()).then(d => {
+      if (d.status === 'done') {
+        window.location.href = '/results/' + jobId;
+      } else if (d.status === 'error') {
+        document.getElementById('errorMsg').textContent = 'An unexpected error occurred.';
+        errCard.classList.remove('d-none');
+      } else {
+        setTimeout(poll, 2000);
+      }
+    });
+  }, 2000);
+};
+</script>
+{% endblock %}

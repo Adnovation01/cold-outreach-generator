@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% set show_new_run = true %}
+{% block title %}Results — Cold Outreach Generator{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4">
+
+  <!-- Header bar -->
+  <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Generated Sequences</h4>
+      <p class="text-muted small mb-0">
+        {{ sequences|length }} prospect{{ 's' if sequences|length != 1 else '' }}
+        &nbsp;·&nbsp; {{ sequences|length * 7 }} emails total
+        {% if errors_list %} &nbsp;·&nbsp; <span class="text-danger">{{ errors_list|length }} failed</span>{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="/download/{{ job_id }}/excel" class="btn btn-sm btn-outline-success">
+        <i class="bi bi-file-earmark-excel me-1"></i>Download Excel
+      </a>
+      <a href="/download/{{ job_id }}/csv" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-filetype-csv me-1"></i>Download CSV
+      </a>
+      <a href="/download/{{ job_id }}/markdown" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-markdown me-1"></i>Download Markdown
+      </a>
+      <a href="/" class="btn btn-sm btn-primary">
+        <i class="bi bi-plus-lg me-1"></i>New Run
+      </a>
+    </div>
+  </div>
+
+  <!-- Failure notices -->
+  {% if errors_list %}
+  <div class="alert alert-warning mb-4">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    <strong>{{ errors_list|length }} prospect{{ 's' if errors_list|length != 1 else '' }} could not be processed:</strong>
+    <ul class="mb-0 mt-1 ps-4">
+      {% for pe in errors_list %}
+      <li>{{ pe.prospect.first_name }} at {{ pe.prospect.company_name }}: {{ pe.error }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <!-- Prospect tabs sidebar + email panels layout -->
+  <div class="results-layout">
+
+    <!-- Left sidebar: prospect list -->
+    <div class="prospect-sidebar">
+      <div class="sidebar-title">Prospects</div>
+      {% for seq in sequences %}
+      <button class="prospect-tab {% if loop.first %}active{% endif %}"
+              onclick="showProspect({{ loop.index0 }})" id="tab-{{ loop.index0 }}">
+        <div class="prospect-tab-name">{{ seq.prospect.first_name }}</div>
+        <div class="prospect-tab-co">{{ seq.prospect.company_name }}</div>
+        <div class="prospect-tab-meta">{{ seq.prospect.job_title }}</div>
+      </button>
+      {% endfor %}
+    </div>
+
+    <!-- Right panel: emails for selected prospect -->
+    <div class="email-panel">
+      {% for seq in sequences %}
+      <div class="prospect-emails {% if not loop.first %}d-none{% endif %}" id="prospect-{{ loop.index0 }}">
+
+        <!-- Prospect info bar -->
+        <div class="prospect-info-bar mb-4">
+          <div>
+            <span class="fw-bold fs-5">{{ seq.prospect.first_name }}</span>
+            <span class="text-muted mx-2">—</span>
+            <span class="text-muted">{{ seq.prospect.job_title }} at {{ seq.prospect.company_name }}</span>
+          </div>
+          <div class="d-flex gap-2 flex-wrap mt-1">
+            <span class="badge bg-light text-dark border"><i class="bi bi-building me-1"></i>{{ seq.prospect.industry }}</span>
+            <span class="badge bg-light text-dark border"><i class="bi bi-people me-1"></i>{{ seq.prospect.company_size }}</span>
+            <span class="badge bg-light text-dark border"><i class="bi bi-geo-alt me-1"></i>{{ seq.prospect.location }}</span>
+            {% if seq.prospect.trigger %}
+            <span class="badge bg-info-subtle text-info border border-info-subtle"><i class="bi bi-lightning me-1"></i>{{ seq.prospect.trigger[:50] }}{% if seq.prospect.trigger|length > 50 %}...{% endif %}</span>
+            {% else %}
+            <span class="badge bg-secondary-subtle text-secondary border">No trigger — fallback used</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Email cards -->
+        {% for email in seq.emails %}
+        <div class="email-card email-num-{{ email.email_num }}">
+          <div class="email-card-header">
+            <div class="d-flex align-items-center gap-3">
+              <span class="email-badge">Email {{ email.email_num }}</span>
+              <span class="text-muted small">Day {{ email.send_day }} &nbsp;·&nbsp; {{ email.send_window }}</span>
+              <span class="framework-badge">{{ email.framework }}</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              {% if email.asset_included %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle small">
+                <i class="bi bi-link-45deg me-1"></i>{{ email.asset_type or 'Link' }}
+              </span>
+              {% endif %}
+              {% if email.validation_notes != 'PASS' %}
+              <span class="badge bg-warning-subtle text-warning border border-warning-subtle small" title="{{ email.validation_notes }}">
+                <i class="bi bi-pencil me-1"></i>Edited by QC
+              </span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="email-card-body">
+            <div class="subject-line">{{ email.subject_line }}</div>
+            <div class="email-body">{{ email.body }}</div>
+            <div class="email-cta">
+              <i class="bi bi-arrow-right-circle me-1 text-primary"></i>{{ email.cta }}
+            </div>
+            {% if email.validation_notes != 'PASS' %}
+            <div class="qc-note">
+              <i class="bi bi-info-circle me-1"></i><strong>QC note:</strong> {{ email.validation_notes }}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showProspect(idx) {
+  document.querySelectorAll('.prospect-emails').forEach(el => el.classList.add('d-none'));
+  document.querySelectorAll('.prospect-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('prospect-' + idx).classList.remove('d-none');
+  document.getElementById('tab-' + idx).classList.add('active');
+}
+</script>
+{% endblock %}
