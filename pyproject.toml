@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cold-outreach-generator"
+version = "0.1.0"
+description = "Generate 7-email cold outreach sequences using Gemini API"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1.0.0",
+    "pandas>=2.0.0",
+    "openpyxl>=3.1.0",
+    "python-dotenv>=1.0.0",
+    "pydantic>=2.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+generate-sequences = "cold_outreach.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cold_outreach"]
